@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rutas · Tu Vendor</title>
+<meta name="description" content="Descargue la app de Rutas de Tu Vendor para Android: vender, facturar y cobrar en la ruta.">
+<link rel="icon" href="img/icono.png">
+<style>
+  :root { --navy:#003677; --cielo:#2a95ff; --azul:#1a56a4; --texto:#0b2545; --suave:#5b6b80; --fondo:#f4f7fb; --borde:#dde6f0; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--fondo); color:var(--texto); line-height:1.5; }
+  main { max-width:560px; margin:0 auto; padding:28px 16px 40px; }
+  .logo { height:22px; display:block; margin:0 auto 28px; }
+  .tarjeta { background:#fff; border:1px solid var(--borde); border-radius:20px; padding:28px 22px; text-align:center; box-shadow:0 6px 24px rgba(11,48,96,.07); }
+  .icono { width:96px; height:96px; border-radius:22px; }
+  h1 { font-size:26px; margin:14px 0 4px; color:var(--navy); }
+  .version { color:var(--suave); font-size:15px; min-height:22px; }
+  .boton { display:block; margin:22px auto 10px; padding:16px 20px; max-width:340px; border-radius:14px; background:var(--navy); color:#fff; font-size:18px; font-weight:700; text-decoration:none; }
+  .boton:active { background:var(--azul); }
+  .peso { color:var(--suave); font-size:13px; }
+  h2 { font-size:17px; margin:30px 0 8px; color:var(--navy); }
+  ol, ul { padding-left:22px; margin:0; }
+  li { margin:6px 0; }
+  .novedades { background:#fff; border:1px solid var(--borde); border-radius:14px; padding:14px 18px; white-space:pre-line; font-size:15px; }
+  .pie { margin-top:32px; font-size:13px; color:var(--suave); text-align:center; }
+  a { color:var(--azul); }
+</style>
+</head>
+<body>
+<main>
+  <img class="logo" src="img/logo.png" alt="Tu Vendor">
+  <div class="tarjeta">
+    <img class="icono" src="img/icono.png" alt="">
+    <h1>Rutas</h1>
+    <div class="version" id="version">Para teléfonos y tablets Android</div>
+    <a class="boton" id="descargar" href="https://github.com/dayronpf/rutas-app/releases/latest/download/rutas.apk">Descargar la app</a>
+    <div class="peso" id="peso">Archivo rutas.apk</div>
+  </div>
+
+  <h2>Cómo instalarla</h2>
+  <ol>
+    <li>Abra esta página desde el teléfono o la tablet y toque <b>Descargar la app</b>.</li>
+    <li>Abra el archivo descargado. Si Android lo pide, permita instalar apps de esta fuente.</li>
+    <li>Abra Rutas y toque <b>Escanear QR</b>: apunte al código que genera el sistema en <b>Rutas › Camiones y equipos › Código</b>. El equipo queda listo solo.</li>
+  </ol>
+
+  <h2>Cómo actualizarla</h2>
+  <p style="margin:0">Descargue de nuevo desde esta misma página e instale encima. El equipo conserva su activación.</p>
+
+  <div id="bloque-novedades" hidden>
+    <h2>Novedades de esta versión</h2>
+    <div class="novedades" id="novedades"></div>
+  </div>
+
+  <div class="pie">
+    Versiones anteriores en <a href="https://github.com/dayronpf/rutas-app/releases">Releases</a> ·
+    Manuales en <a href="https://ayuda.tuvendor.cloud">ayuda.tuvendor.cloud</a>
+  </div>
+</main>
+<script>
+  // Muestra la versión y las novedades de la última publicación (si GitHub responde).
+  fetch('https://api.github.com/repos/dayronpf/rutas-app/releases/latest')
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) {
+      if (!d) return;
+      var fecha = new Date(d.published_at).toLocaleDateString('es-PA', { day: 'numeric', month: 'long', year: 'numeric' });
+      document.getElementById('version').textContent = (d.name || d.tag_name) + ' · ' + fecha;
+      var apk = (d.assets || []).find(function (a) { return a.name === 'rutas.apk'; });
+      if (apk) document.getElementById('peso').textContent = 'rutas.apk · ' + Math.round(apk.size / 1048576) + ' MB';
+      var cuerpo = (d.body || '').split(/\n\s*Descarga:/)[0].trim();
+      if (cuerpo) {
+        document.getElementById('novedades').textContent = cuerpo.replace(/^Rutas de Tu Vendor[^\n]*\n*/, '');
+        document.getElementById('bloque-novedades').hidden = false;
+      }
+    })
+    .catch(function () {});
+</script>
+</body>
+</html>
